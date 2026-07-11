@@ -1,11 +1,13 @@
 package com.example.SpringBootWebTutorialApplication.Controller;
 
 import com.example.SpringBootWebTutorialApplication.dto.EmployeeDto;
+import com.example.SpringBootWebTutorialApplication.entities.EmployeeEntity;
 import com.example.SpringBootWebTutorialApplication.repositories.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/employees")
@@ -27,22 +29,21 @@ public class EmployeeController
 
 
    @GetMapping(path="{employeeID}")
-    public EmployeeDto getEmployeeId(@PathVariable  Long employeeID)
+    public Optional<EmployeeEntity> getEmployeeId(@PathVariable  Long employeeID)
    {
-     return new EmployeeDto(employeeID,"Pat",35,"pat@gmail.com", LocalDate.of(1980,7,19),true);
+     return employeeRepository.findById(employeeID);
    }
 
-   @GetMapping
+   /*@GetMapping
     public String getEmployeeByAge(@RequestParam(required = false)Integer age)
    {
        return "Hi Age is"+age;
-   }
+   }*/
 
    @PostMapping()
-    public EmployeeDto createEmployee(@RequestBody EmployeeDto inputEmployee)
+    public EmployeeEntity createEmployee(@RequestBody EmployeeEntity inputEmployee)
    {
-      inputEmployee.setId(100L);
-      return inputEmployee;
+      return employeeRepository.save(inputEmployee);
    }
 
    @PutMapping()
@@ -50,4 +51,11 @@ public class EmployeeController
     {
         return "Hello from PUT";
     }
+
+    @GetMapping()
+    public List<EmployeeEntity> getAllEmployees()
+    {
+        return employeeRepository.findAll();
+    }
+
 }
