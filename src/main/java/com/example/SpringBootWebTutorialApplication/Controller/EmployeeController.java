@@ -1,37 +1,36 @@
 package com.example.SpringBootWebTutorialApplication.Controller;
 
 import com.example.SpringBootWebTutorialApplication.dto.EmployeeDto;
-import com.example.SpringBootWebTutorialApplication.entities.EmployeeEntity;
-import com.example.SpringBootWebTutorialApplication.repositories.EmployeeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.SpringBootWebTutorialApplication.services.EmployeeService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-import java.util.Optional;
+import java.util.Map;
+
 
 @RestController
 @RequestMapping("/employees")
 public class EmployeeController
 {
-    @Autowired
-    private final EmployeeRepository employeeRepository;
 
-    public EmployeeController(EmployeeRepository employeeRepository)
+    private final EmployeeService employeeService;
+
+    public EmployeeController(EmployeeService employeeService)
     {
-        this.employeeRepository=employeeRepository;
+        this.employeeService = employeeService;
     }
 
-    @GetMapping(path = "getSecretMessage")
-    public String getMySecretMessage()
-   {
-     return "Hello User";
-   }
+//    @GetMapping(path = "getSecretMessage")
+//    public String getMySecretMessage()
+//   {
+//     return "Hello User";
+//   }
 
 
    @GetMapping(path="{employeeID}")
-    public Optional<EmployeeEntity> getEmployeeId(@PathVariable  Long employeeID)
+    public EmployeeDto getEmployeeId(@PathVariable  Long employeeID)
    {
-     return employeeRepository.findById(employeeID);
+     return employeeService.getEmployeeById(employeeID);
    }
 
    /*@GetMapping
@@ -41,21 +40,46 @@ public class EmployeeController
    }*/
 
    @PostMapping()
-    public EmployeeEntity createEmployee(@RequestBody EmployeeEntity inputEmployee)
+    public EmployeeDto createEmployee(@RequestBody EmployeeDto inputEmployee)
    {
-      return employeeRepository.save(inputEmployee);
+      return employeeService.createEmployee(inputEmployee);
    }
 
-   @PutMapping()
-    public String putEmployee()
-    {
-        return "Hello from PUT";
-    }
+//   @PutMapping()
+//    public String putEmployee()
+//    {
+//        return "Hello from PUT";
+//    }
 
     @GetMapping()
-    public List<EmployeeEntity> getAllEmployees()
+    public ResponseEntity<List<EmployeeDto>> getAllEmployees()
     {
-        return employeeRepository.findAll();
+        return ResponseEntity.ok(employeeService.getAllEmployees());
+    }
+
+    @PutMapping(path="/{employeeId}")
+    public ResponseEntity<EmployeeDto> updateEmployeeById(@RequestBody EmployeeDto employeeDto, @PathVariable Long employeeId)
+    {
+        return ResponseEntity.ok(employeeService.updateEmployeeById(employeeId,employeeDto));
+    }
+
+    @DeleteMapping(path = "{employeeId}")
+    public ResponseEntity<Boolean> deleteEmployeeById( @PathVariable Long employeeId)
+    {
+         boolean done=  employeeService.deleteEmployeeById(employeeId);
+         if(done)
+             return ResponseEntity.ok(true);
+         return ResponseEntity.notFound().build();
+    }
+
+    @PatchMapping(path = "/{employeeId}")
+    public ResponseEntity<EmployeeDto> updatePartialEmployeeById(@RequestBody Map<String, Object> updates, @PathVariable Long employeeId)
+    {
+        EmployeeDto employeeDto= employeeService.updatePartialEmployeeById(employeeId,updates);
+        if(employeeDto==null)
+            return ResponseEntity.notFound().build();
+
+        return ResponseEntity.ok(employeeDto);
     }
 
 }
