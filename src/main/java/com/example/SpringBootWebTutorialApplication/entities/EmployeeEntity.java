@@ -1,5 +1,6 @@
 package com.example.SpringBootWebTutorialApplication.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,7 +21,10 @@ public class EmployeeEntity
     private String email;
     private int age;
     private LocalDate dateOfJoining;
+    @JsonProperty("isActive")
     private Boolean  isActive;
+    private  String role;
+//    private Integer isprime;
 
 
 

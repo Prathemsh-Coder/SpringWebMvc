@@ -1,11 +1,15 @@
 package com.example.SpringBootWebTutorialApplication.Controller;
 
 import com.example.SpringBootWebTutorialApplication.dto.EmployeeDto;
+import com.example.SpringBootWebTutorialApplication.exceptions.ResourceNotFoundException;
 import com.example.SpringBootWebTutorialApplication.services.EmployeeService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 
 @RestController
@@ -20,36 +24,30 @@ public class EmployeeController
         this.employeeService = employeeService;
     }
 
-//    @GetMapping(path = "getSecretMessage")
-//    public String getMySecretMessage()
-//   {
-//     return "Hello User";
-//   }
+
 
 
    @GetMapping(path="{employeeID}")
-    public EmployeeDto getEmployeeId(@PathVariable  Long employeeID)
-   {
-     return employeeService.getEmployeeById(employeeID);
+    public ResponseEntity<EmployeeDto> getEmployeeId(@PathVariable  Long employeeID) throws ResourceNotFoundException {
+     EmployeeDto outputEmployeeDto = employeeService.getEmployeeById(employeeID);
+
+     if(outputEmployeeDto==null)
+     {
+         throw new ResourceNotFoundException("Employee not found with id:"+employeeID);
+     }
+     return ResponseEntity.ok(outputEmployeeDto);
    }
 
-   /*@GetMapping
-    public String getEmployeeByAge(@RequestParam(required = false)Integer age)
-   {
-       return "Hi Age is"+age;
-   }*/
+
+
 
    @PostMapping()
-    public EmployeeDto createEmployee(@RequestBody EmployeeDto inputEmployee)
+    public EmployeeDto createEmployee(@RequestBody @Valid    EmployeeDto inputEmployee)
    {
       return employeeService.createEmployee(inputEmployee);
    }
 
-//   @PutMapping()
-//    public String putEmployee()
-//    {
-//        return "Hello from PUT";
-//    }
+
 
     @GetMapping()
     public ResponseEntity<List<EmployeeDto>> getAllEmployees()
@@ -58,7 +56,7 @@ public class EmployeeController
     }
 
     @PutMapping(path="/{employeeId}")
-    public ResponseEntity<EmployeeDto> updateEmployeeById(@RequestBody EmployeeDto employeeDto, @PathVariable Long employeeId)
+    public ResponseEntity<EmployeeDto> updateEmployeeById(@RequestBody EmployeeDto employeeDto, @PathVariable Long employeeId) throws ResourceNotFoundException
     {
         return ResponseEntity.ok(employeeService.updateEmployeeById(employeeId,employeeDto));
     }
@@ -81,5 +79,27 @@ public class EmployeeController
 
         return ResponseEntity.ok(employeeDto);
     }
+
+
+    //    @GetMapping(path = "getSecretMessage")
+//    public String getMySecretMessage()
+//   {
+//     return "Hello User";
+//   }
+
+
+    //   @PutMapping()
+//    public String putEmployee()
+//    {
+//        return "Hello from PUT";
+//    }
+
+    /*@GetMapping
+    public String getEmployeeByAge(@RequestParam(required = false)Integer age)
+   {
+       return "Hi Age is"+age;
+   }*/
+
+
 
 }

@@ -2,6 +2,7 @@ package com.example.SpringBootWebTutorialApplication.services;
 
 import com.example.SpringBootWebTutorialApplication.dto.EmployeeDto;
 import com.example.SpringBootWebTutorialApplication.entities.EmployeeEntity;
+import com.example.SpringBootWebTutorialApplication.exceptions.ResourceNotFoundException;
 import com.example.SpringBootWebTutorialApplication.repositories.EmployeeRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.util.ReflectionUtils;
@@ -54,11 +55,16 @@ public class EmployeeService
 
     }
 
-    public EmployeeDto updateEmployeeById(Long employeeId, EmployeeDto employeeDto)
-    {
-        EmployeeEntity employeeEntity = employeeRepository.findById(employeeId)
-                .orElseThrow(() -> new RuntimeException("Employee not found"));
-    // EmployeeEntity employeeEntity = modelMapper.map(employeeDto,EmployeeEntity.class);
+    public EmployeeDto updateEmployeeById(Long employeeId, EmployeeDto employeeDto) throws ResourceNotFoundException {
+//        EmployeeEntity employeeEntity = employeeRepository.findById(employeeId)
+//                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+
+    boolean isexits = employeeRepository.existsById(employeeId);
+    if(!isexits)
+        throw new ResourceNotFoundException("Employee Not Found to be Update with id:"+employeeId);
+
+     EmployeeEntity employeeEntity = modelMapper.map(employeeDto,EmployeeEntity.class);
      employeeEntity.setId(employeeId);
      EmployeeEntity savedEmployeeEntity =employeeRepository.save(employeeEntity);
 
@@ -71,7 +77,7 @@ public class EmployeeService
         try {
             boolean exists=employeeRepository.existsById(employeeId);
             if(!exists)
-                return false;
+                throw new ResourceNotFoundException("Employee Not Found to be Delete with id:"+employeeId);;
              employeeRepository.deleteById(employeeId);
              return true;
         } catch (Exception e) {
