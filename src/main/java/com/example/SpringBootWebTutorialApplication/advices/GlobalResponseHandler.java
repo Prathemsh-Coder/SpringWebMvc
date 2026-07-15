@@ -25,9 +25,10 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object>
 
         // this is the method where controller response come and then transformation happen and reseult is send back here @Nullable Object body is the actual Object return by controller
 
-        if(body instanceof ApiResponse<?>)
+        if(body instanceof ApiResponse<?>) // this is used when already a  ApiResponse object came from Exception , when error occured
             return body;
 
-        return new ApiResponse<>(body);
+        return new ApiResponse<>(body); //this is normal success response , It wrap response of epi intp ApiResponse and send ex EmployeeDto from Get/employee/id then it
+        //wrap normal EmployeeDto inn ApiResponse
     }
 }
