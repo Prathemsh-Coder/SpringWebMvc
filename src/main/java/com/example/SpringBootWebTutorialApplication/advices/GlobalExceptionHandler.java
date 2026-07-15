@@ -17,25 +17,30 @@ public class GlobalExceptionHandler
 {
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<ApiError> handleResourceNotFound(ResourceNotFoundException e)
+    public ResponseEntity<ApiResponse<ApiError>> handleResourceNotFound(ResourceNotFoundException e)
     {
         ApiError apiError= ApiError.builder()
                 .status(HttpStatus.NOT_FOUND)
                 .message(e.getMessage())
                 .build();
-        return new ResponseEntity<>(apiError,HttpStatus.NOT_FOUND);
+        return buildErrorResponseEntity(apiError);
 
 
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiError> handleinternalServerError(Exception e)
+    public ResponseEntity<ApiResponse<ApiError>> handleinternalServerError(Exception e)
     {
         ApiError apiError= ApiError.builder()
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .message(e.getMessage())
                 .build();
-        return new ResponseEntity<>(apiError,HttpStatus.INTERNAL_SERVER_ERROR);
+        return buildErrorResponseEntity(apiError);
+    }
+
+    private ResponseEntity<ApiResponse<ApiError>> buildErrorResponseEntity(ApiError apiError)
+    {
+        return new ResponseEntity<>(new ApiResponse<>(apiError),apiError.getStatus());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -53,7 +58,7 @@ public class GlobalExceptionHandler
                 .message("Input Validations Error")
                 .suberror(error)
                 .build();
-        return new ResponseEntity<>(apiError,HttpStatus.BAD_GATEWAY);
+        return new ResponseEntity<>(apiError,HttpStatus.BAD_REQUEST);
 
 
     }

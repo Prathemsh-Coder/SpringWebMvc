@@ -72,17 +72,13 @@ public class EmployeeService
 
     }
 
-    public boolean deleteEmployeeById(Long employeeId)
-    {
-        try {
-            boolean exists=employeeRepository.existsById(employeeId);
+    public boolean deleteEmployeeById(Long employeeId) throws ResourceNotFoundException {
+        boolean exists=employeeRepository.existsById(employeeId);
             if(!exists)
                 throw new ResourceNotFoundException("Employee Not Found to be Delete with id:"+employeeId);;
              employeeRepository.deleteById(employeeId);
              return true;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+
     }
 
     public EmployeeDto updatePartialEmployeeById(Long employeeId, Map<String, Object> updates)

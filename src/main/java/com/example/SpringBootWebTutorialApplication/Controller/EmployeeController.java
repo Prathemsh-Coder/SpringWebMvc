@@ -62,8 +62,7 @@ public class EmployeeController
     }
 
     @DeleteMapping(path = "{employeeId}")
-    public ResponseEntity<Boolean> deleteEmployeeById( @PathVariable Long employeeId)
-    {
+    public ResponseEntity<Boolean> deleteEmployeeById( @PathVariable Long employeeId) throws ResourceNotFoundException {
          boolean done=  employeeService.deleteEmployeeById(employeeId);
          if(done)
              return ResponseEntity.ok(true);
